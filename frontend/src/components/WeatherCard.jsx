@@ -7,7 +7,7 @@ import { useUnits } from '../contexts/UnitsContext'
 import { useAnimatedNumber } from '../hooks/useAnimatedNumber'
 import { useRelativeTime } from '../hooks/useRelativeTime'
 import { formatTemp, formatWind } from '../utils/units'
-import { getWeatherIcon } from '../utils/weatherIcons'
+import WeatherIcon from './WeatherIcon'
 
 /**
  * Hero da Zona 1 — Skytime.
@@ -31,7 +31,6 @@ export default function WeatherCard({
   isDefaultCity,
   onSetDefault,
 }) {
-  const Icon = getWeatherIcon(current.icon)
   const region = location.admin1
     ? `${location.admin1}, ${location.country}`
     : location.country
@@ -59,7 +58,8 @@ export default function WeatherCard({
               </div>
               <CityClock baseTime={current.time} fetchedAt={fetchedAt} size={72} />
             </div>
-            <Icon
+            <WeatherIcon
+              icon={current.icon}
               className="w-14 h-14 shrink-0 text-ink/75"
               strokeWidth={1.25}
               aria-hidden="true"

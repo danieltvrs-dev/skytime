@@ -61,8 +61,16 @@ function Skytime() {
   const lastSlugRef = useRef(slug)
   const [data, setData] = useState(null)
   const [fetchedAt, setFetchedAt] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  // Resultado do último fetch, amarrado ao `query` que o originou. Loading e
+  // erro são derivados: se o resultado não é do query atual, ainda está
+  // carregando (e qualquer erro antigo deixa de valer).
+  const [result, setResult] = useState({ query: null, error: null })
+  // Erro de geolocalização, também amarrado ao query vigente quando ocorreu.
+  const [geoError, setGeoError] = useState({ query: null, error: null })
+  const loading = result.query !== query
+  const error =
+    (geoError.query === query && geoError.error) ||
+    (loading ? null : result.error)
   const [history, setHistory] = useState([])
   // Incrementa toda vez que o histórico precisa ser revalidado.
   const [historyVersion, setHistoryVersion] = useState(0)
@@ -70,8 +78,6 @@ function Skytime() {
 
   useEffect(() => {
     let cancelled = false
-    setLoading(true)
-    setError(null)
 
     const promise =
       query.type === 'city'
@@ -84,10 +90,10 @@ function Skytime() {
           setData(d)
           setFetchedAt(Date.now())
           setHistoryVersion((v) => v + 1)
+          setResult({ query, error: null })
         }
       })
-      .catch((e) => { if (!cancelled) setError(e) })
-      .finally(() => { if (!cancelled) setLoading(false) })
+      .catch((e) => { if (!cancelled) setResult({ query, error: e }) })
 
     return () => { cancelled = true }
   }, [query])
@@ -174,7 +180,7 @@ function Skytime() {
     } catch (geoError) {
       // Erros do hook (permissão negada, timeout, etc.) entram no estado geral
       // pra usar o mesmo ErrorState que erros de rede.
-      setError(geoError)
+      setGeoError({ query, error: geoError })
     }
   }
 

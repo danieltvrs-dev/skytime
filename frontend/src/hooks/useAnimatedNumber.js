@@ -30,16 +30,13 @@ export function useAnimatedNumber(target, duration = DEFAULT_DURATION_MS) {
     if (target == null) return undefined
     if (target === currentRef.current) return undefined
 
-    // Snap direto se motion estiver reduzido.
+    // Snap direto se motion estiver reduzido: duração zero faz o primeiro
+    // frame já entregar o valor final.
     const reduceMotion =
       document.documentElement.classList.contains('reduce-motion') ||
       (typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
-
-    if (reduceMotion) {
-      setCurrent(target)
-      return undefined
-    }
+    const effectiveDuration = reduceMotion ? 0 : duration
 
     const startValue = currentRef.current
     const startTime = performance.now()
@@ -47,7 +44,8 @@ export function useAnimatedNumber(target, duration = DEFAULT_DURATION_MS) {
 
     const tick = (now) => {
       const elapsed = now - startTime
-      const progress = Math.min(elapsed / duration, 1)
+      const progress =
+        effectiveDuration > 0 ? Math.min(elapsed / effectiveDuration, 1) : 1
       const eased = easeOutCubic(progress)
       const value = startValue + (target - startValue) * eased
       setCurrent(value)

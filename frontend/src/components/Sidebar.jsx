@@ -29,10 +29,14 @@ export default function Sidebar({ isOpen, onClose }) {
   // Contador que incrementa cada vez que a sidebar abre. Vira `key` no
   // container das seções — força remount, fazendo o stagger CSS rodar do
   // zero a cada abertura (sem isso, a animação só rodaria na primeira vez).
-  const [openCount, setOpenCount] = useState(0)
-  useEffect(() => {
+  // Ajuste de state durante o render (padrão recomendado pelo React em vez
+  // de setState dentro de effect): detecta a transição fechado → aberto.
+  const [openCount, setOpenCount] = useState(isOpen ? 1 : 0)
+  const [prevIsOpen, setPrevIsOpen] = useState(isOpen)
+  if (isOpen !== prevIsOpen) {
+    setPrevIsOpen(isOpen)
     if (isOpen) setOpenCount((c) => c + 1)
-  }, [isOpen])
+  }
 
   // ESC fecha a sidebar. Listener só ativo enquanto aberta.
   useEffect(() => {

@@ -3,7 +3,7 @@ import SectionLabel from './SectionLabel'
 import { useUnits } from '../contexts/UnitsContext'
 import { formatDailyLabel } from '../utils/dateFormat'
 import { formatTemp } from '../utils/units'
-import { getWeatherIcon } from '../utils/weatherIcons'
+import WeatherIcon from './WeatherIcon'
 
 /**
  * Previsão dos próximos dias — Zona 3 (editorial) da jornada.
@@ -24,7 +24,6 @@ export default function DailyForecast({ daily }) {
 }
 
 function DailyRow({ day, isToday }) {
-  const Icon = getWeatherIcon(day.icon)
   const label = isToday ? 'Hoje' : formatDailyLabel(day.date)
   const { tempUnit } = useUnits()
 
@@ -37,7 +36,8 @@ function DailyRow({ day, isToday }) {
       >
         {label}
       </span>
-      <Icon
+      <WeatherIcon
+        icon={day.icon}
         className="w-6 h-6 shrink-0 text-cream/80"
         strokeWidth={1.5}
         aria-label={day.description}

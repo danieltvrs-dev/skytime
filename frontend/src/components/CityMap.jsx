@@ -23,9 +23,10 @@ const cityPin = L.divIcon({
 // Pequeno helper interno: quando location muda, recentra o mapa sem recriar.
 function RecenterOnChange({ position }) {
   const map = useMap()
+  const [lat, lng] = position
   useEffect(() => {
-    map.setView(position, map.getZoom(), { animate: true })
-  }, [map, position[0], position[1]])
+    map.setView([lat, lng], map.getZoom(), { animate: true })
+  }, [map, lat, lng])
   return null
 }
 

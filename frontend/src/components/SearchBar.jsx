@@ -38,10 +38,8 @@ export default function SearchBar({
       skipNextFetchRef.current = false
       return
     }
-    if (query.trim().length < MIN_QUERY_LENGTH) {
-      setSuggestions([])
-      return
-    }
+    // Query curta: não busca; o dropdown já some via `hasMinLength` abaixo.
+    if (query.trim().length < MIN_QUERY_LENGTH) return
     let cancelled = false
     const timer = setTimeout(() => {
       geocodeSuggestions(query.trim(), 5)
@@ -82,7 +80,8 @@ export default function SearchBar({
     onSearch(suggestion.name)
   }
 
-  const showDropdown = isOpen && suggestions.length > 0
+  const hasMinLength = query.trim().length >= MIN_QUERY_LENGTH
+  const showDropdown = isOpen && hasMinLength && suggestions.length > 0
 
   return (
     <form

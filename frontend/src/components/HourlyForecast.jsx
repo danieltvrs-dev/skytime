@@ -3,7 +3,7 @@ import SectionLabel from './SectionLabel'
 import { useUnits } from '../contexts/UnitsContext'
 import { formatHour } from '../utils/dateFormat'
 import { formatTemp } from '../utils/units'
-import { getWeatherIcon } from '../utils/weatherIcons'
+import WeatherIcon from './WeatherIcon'
 
 const HOURS_TO_SHOW = 24
 
@@ -33,7 +33,6 @@ export default function HourlyForecast({ hourly, currentTime }) {
 }
 
 function HourPoint({ hour, isNow }) {
-  const Icon = getWeatherIcon(hour.icon)
   const label = isNow ? 'Agora' : formatHour(hour.time)
   const { tempUnit } = useUnits()
 
@@ -46,7 +45,8 @@ function HourPoint({ hour, isNow }) {
       >
         {label}
       </span>
-      <Icon
+      <WeatherIcon
+        icon={hour.icon}
         className="w-5 h-5 text-cream/75"
         strokeWidth={1.5}
         aria-hidden="true"
