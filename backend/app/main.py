@@ -1,10 +1,14 @@
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import http_client
 from app.core.config import settings
+from app.core.database import get_session
 from app.routes import history, weather
 
 
@@ -43,5 +47,18 @@ def root():
 
 
 @app.get("/health")
-def health():
-    return {"status": "healthy"}
+async def health(session: AsyncSession = Depends(get_session)):
+    """Health check que também toca o banco.
+
+    O cron-job.org pinga esta rota pra manter o Render acordado. Fazer um
+    SELECT 1 aqui conta como atividade no Supabase free, que pausa o projeto
+    após ~7 dias sem uso (foi o que derrubou a produção em nov/2026).
+    """
+    try:
+        await session.execute(text("SELECT 1"))
+    except Exception:  # noqa: BLE001 — qualquer falha de conexão = banco fora
+        return JSONResponse(
+            status_code=503,
+            content={"status": "unhealthy", "database": "unreachable"},
+        )
+    return {"status": "healthy", "database": "ok"}
